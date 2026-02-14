@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hakuba Valley 白馬 - Live Conditions Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2em;
+        }
+
+        .lang-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: #667eea;
+            color: white;
+        }
+
+        .lang-btn:hover {
+            background: #5568d3;
+        }
+
+        .webcam-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .webcam-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .webcam-card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .webcam-image {
+            width: 100%;
+            border-radius: 10px;
+            display: block;
+            background: #f0f0f0;
+            min-height: 400px;
+            object-fit: cover;
+        }
+
+        .refresh-note {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .link-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .link-card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .link-card p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .link-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .link-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #f56565;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .link-button:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 101, 101, 0.3);
+        }
+
+        .link-button.secondary {
+            background: #667eea;
+        }
+
+        .link-button.secondary:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .webcam-image {
+                min-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="mainTitle">Hakuba Valley 白馬 - Live Conditions</h1>
+            <button class="lang-btn" onclick="toggleLanguage()">
+                <span id="langBtn">日本語</span>
+            </button>
+        </div>
+
+        <!-- Live Webcams -->
+        <div class="webcam-grid">
+            <div class="webcam-card">
+                <h2 id="webcam1Title">📹 Iwatake Live Camera (Closest)</h2>
+                <iframe src="https://iwatake.panomax.com" style="width: 100%; height: 650px; border: none; border-radius: 10px;" allowfullscreen></iframe>
+            </div>
+            
+            <div class="webcam-card">
+                <h2 id="webcam2Title">📹 Happo-one - 兎平パウダーメーター 1,389m</h2>
+                <img id="powderMeter" class="webcam-image" src="https://storage.googleapis.com/skiday-livecam-prod.appspot.com/camera_images/860728064139103/latest.jpg" alt="Powder Meter Camera">
+                <div class="refresh-note" id="refresh2">Auto-refreshes every 2 minutes</div>
+            </div>
+        </div>
+
+        <!-- Avalanche Forecast -->
+        <div class="link-card">
+            <h2 id="avalancheTitle">🚨 Avalanche Forecast - Hakuba</h2>
+            <img id="avalancheImage" src="https://data.nadare.jp/avalanche_areas/hakuba/latest.png" style="width: 100%; border-radius: 10px; margin-bottom: 15px;" alt="Hakuba Avalanche Forecast">
+            <a href="https://data.nadare.jp/avalanche_areas/hakuba/latest" target="_blank" class="link-button" id="avalancheButton">
+                Open Full Forecast →
+            </a>
+        </div>
+
+        <!-- HAKUBA VALLEY Live Conditions -->
+        <div class="link-card">
+            <h2 id="liveConditionsTitle">❄️ HAKUBA VALLEY - Live Snow & Weather Data</h2>
+            <p id="liveConditionsDesc">Real-time snow depth, weather conditions, and lift status for all 10 Hakuba Valley resorts. Updated hourly by each resort.</p>
+            <div class="link-buttons">
+                <a id="hakubaLink" href="https://www.hakubavalley.com/en/weather_en/" target="_blank" class="link-button">
+                    View Live Conditions (All Resorts) →
+                </a>
+            </div>
+        </div>
+
+        <!-- Weather Forecast -->
+        <div class="link-card">
+            <h2 id="weatherTitle">☀️ Weather Forecast & Snow Reports</h2>
+            <p id="weatherDesc">Detailed weather forecasts and snow reports for Hakuba area</p>
+            <div class="link-buttons">
+                <a href="https://surfsnow.jp/search/list/spl_snow.php?areacdm=20" target="_blank" class="link-button" id="surfsnowButton">
+                    SURF&SNOW 白馬積雪 →
+                </a>
+                <a href="https://tenki.jp/forecast/3/23/4810/20485/10days.html" target="_blank" class="link-button secondary" id="tenkiButton">
+                    tenki.jp 10-Day →
+                </a>
+                <a href="https://weathernews.jp/onebox/tenki/nagano/20485/" target="_blank" class="link-button secondary" id="weathernewsButton">
+                    Weathernews Hourly →
+                </a>
+                <a href="https://www.snow-forecast.com/resorts/Hakuba47/6day/mid" target="_blank" class="link-button secondary" id="snowForecastButton">
+                    Snow-Forecast 6-Day →
+                </a>
+            </div>
+        </div>
+
+        <!-- Resort Links -->
+        <div class="link-card">
+            <h2 id="resortsTitle">⛷️ Favorite Resorts - Detailed Info</h2>
+            <p id="resortsDesc">Lift status, snow reports, and opening hours</p>
+            <div class="link-buttons">
+                <a href="https://iwatake-mountain-resort.com/winter/course_lift" target="_blank" class="link-button" id="iwatakeButton">
+                    Iwatake Details →
+                </a>
+                <a href="https://www.hgp.co.jp/cortina/ski/live/" target="_blank" class="link-button secondary" id="cortinaButton">
+                    Cortina Live Info →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+
+        const translations = {
+            en: {
+                langBtn: '日本語',
+                mainTitle: 'Hakuba Valley 白馬 - Live Conditions',
+                webcam1Title: '📹 Iwatake Live Camera (Closest)',
+                webcam2Title: '📹 Happo-one - 兎平パウダーメーター 1,389m',
+                refresh2: 'Auto-refreshes every 2 minutes',
+                avalancheTitle: '🚨 Avalanche Forecast - Hakuba',
+                avalancheButton: 'Open Full Forecast →',
+                liveConditionsTitle: '❄️ HAKUBA VALLEY - Live Snow & Weather Data',
+                liveConditionsDesc: 'Real-time snow depth, weather conditions, and lift status for all 10 Hakuba Valley resorts. Updated hourly by each resort.',
+                hakubaLink: 'View Live Conditions (All Resorts) →',
+                weatherTitle: '☀️ Weather Forecast & Snow Reports',
+                weatherDesc: 'Detailed weather forecasts and snow reports for Hakuba area',
+                surfsnowButton: 'SURF&SNOW Hakuba Snow →',
+                tenkiButton: 'tenki.jp 10-Day →',
+                weathernewsButton: 'Weathernews Hourly →',
+                snowForecastButton: 'Snow-Forecast 6-Day →',
+                resortsTitle: '⛷️ Favorite Resorts - Detailed Info',
+                resortsDesc: 'Lift status, snow reports, and opening hours',
+                iwatakeButton: 'Iwatake Details →',
+                cortinaButton: 'Cortina Live Info →'
+            },
+            ja: {
+                langBtn: 'English',
+                mainTitle: '白馬バレー - ライブ状況',
+                webcam1Title: '📹 岩岳ライブカメラ（最寄り）',
+                webcam2Title: '📹 八方尾根 - 兎平パウダーメーター 1,389m',
+                refresh2: '2分ごとに自動更新',
+                avalancheTitle: '🚨 雪崩予報 - 白馬',
+                avalancheButton: '完全な予報を開く →',
+                liveConditionsTitle: '❄️ 白馬バレー - ライブ積雪・天気データ',
+                liveConditionsDesc: '白馬バレー全10スキー場のリアルタイム積雪深、天気、リフト運行状況。各スキー場が毎時更新。',
+                hakubaLink: 'ライブ状況を見る (全スキー場) →',
+                weatherTitle: '☀️ 天気予報・積雪情報',
+                weatherDesc: '白馬エリアの詳細な天気予報と積雪レポート',
+                surfsnowButton: 'SURF&SNOW 白馬積雪 →',
+                tenkiButton: 'tenki.jp 10日間 →',
+                weathernewsButton: 'ウェザーニュース 時間毎 →',
+                snowForecastButton: 'Snow-Forecast 6日間 →',
+                resortsTitle: '⛷️ お気に入りスキー場 - 詳細情報',
+                resortsDesc: 'リフト運行状況、雪質レポート、営業時間',
+                iwatakeButton: '岩岳 詳細 →',
+                cortinaButton: 'コルチナ ライブ情報 →'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ja' : 'en';
+            updateContent();
+            
+            // Update HAKUBA VALLEY link language
+            const hakubaLink = document.getElementById('hakubaLink');
+            if (currentLang === 'ja') {
+                hakubaLink.href = 'https://www.hakubavalley.com/weather/';
+            } else {
+                hakubaLink.href = 'https://www.hakubavalley.com/en/weather_en/';
+            }
+        }
+
+        function updateContent() {
+            const t = translations[currentLang];
+            
+            document.getElementById('langBtn').textContent = t.langBtn;
+            document.getElementById('mainTitle').textContent = t.mainTitle;
+            document.getElementById('webcam1Title').textContent = t.webcam1Title;
+            document.getElementById('webcam2Title').textContent = t.webcam2Title;
+            document.getElementById('refresh2').textContent = t.refresh2;
+            document.getElementById('avalancheTitle').textContent = t.avalancheTitle;
+            document.getElementById('avalancheButton').textContent = t.avalancheButton;
+            document.getElementById('liveConditionsTitle').textContent = t.liveConditionsTitle;
+            document.getElementById('liveConditionsDesc').textContent = t.liveConditionsDesc;
+            document.getElementById('hakubaLink').textContent = t.hakubaLink;
+            document.getElementById('weatherTitle').textContent = t.weatherTitle;
+            document.getElementById('weatherDesc').textContent = t.weatherDesc;
+            document.getElementById('surfsnowButton').textContent = t.surfsnowButton;
+            document.getElementById('tenkiButton').textContent = t.tenkiButton;
+            document.getElementById('weathernewsButton').textContent = t.weathernewsButton;
+            document.getElementById('snowForecastButton').textContent = t.snowForecastButton;
+            document.getElementById('resortsTitle').textContent = t.resortsTitle;
+            document.getElementById('resortsDesc').textContent = t.resortsDesc;
+            document.getElementById('iwatakeButton').textContent = t.iwatakeButton;
+            document.getElementById('cortinaButton').textContent = t.cortinaButton;
+        }
+
+        // Auto-refresh images every 2 minutes
+        setInterval(function() {
+            const powder = document.getElementById('powderMeter');
+            const avalanche = document.getElementById('avalancheImage');
+            const timestamp = new Date().getTime();
+            powder.src = 'https://storage.googleapis.com/skiday-livecam-prod.appspot.com/camera_images/860728064139103/latest.jpg?' + timestamp;
+            avalanche.src = 'https://data.nadare.jp/avalanche_areas/hakuba/latest.png?' + timestamp;
+        }, 120000);
+
+        // Initial load
+        updateContent();
+    </script>
+</body>
+</html>
